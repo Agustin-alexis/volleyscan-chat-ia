@@ -1,19 +1,19 @@
-"""
+﻿"""
 Rutas del chat.
 
 POST   /chat              -> respuesta completa (JSON)      [mismo contrato de antes]
 POST   /chat/stream       -> respuesta en streaming (SSE)   [nuevo]
-DELETE /chat/{usuario_id} -> borra la memoria de esa conversación
+DELETE /chat/{usuario_id} -> borra la memoria de esa conversaciÃ³n
 
 Compatibilidad: el body sigue siendo {"mensaje": "..."} y la respuesta
 {"respuesta": "..."}. El campo "usuario_id" es OPCIONAL y vale "coach_demo"
-si no se envía, igual que antes. Cuando NestJS esté listo, solo tiene que
-mandar el id real del entrenador y cada uno tendrá su propia memoria.
+si no se envÃ­a, igual que antes. Cuando NestJS estÃ© listo, solo tiene que
+mandar el id real del entrenador y cada uno tendrÃ¡ su propia memoria.
 
-Formato de los eventos SSE (cada línea "data: {...}\\n\\n"):
+Formato de los eventos SSE (cada lÃ­nea "data: {...}\\n\\n"):
     {"token": "hola"}     -> un fragmento de texto
-    {"done": true}        -> terminó bien
-    {"error": "mensaje"}  -> falló
+    {"done": true}        -> terminÃ³ bien
+    {"error": "mensaje"}  -> fallÃ³
 """
 
 import json
@@ -26,7 +26,7 @@ from starlette.background import BackgroundTask
 
 from app.context.contexto import construir_mensajes
 from app.memory.memory import guardar_mensaje, limpiar_conversacion
-from app.services.ollama_service import OllamaError, generar, generar_stream
+from app.services.gemini_services import GeminiError as OllamaError, generar, generar_stream
 from app.services.resumen_service import comprimir_si_hace_falta
 
 logger = logging.getLogger("volleyscan.chat")
@@ -54,7 +54,7 @@ async def chat(datos: Mensaje, segundo_plano: BackgroundTasks):
     except OllamaError as error:
         raise HTTPException(status_code=503, detail=str(error))
 
-    # Se guarda solo si la respuesta salió bien: el historial nunca queda a medias.
+    # Se guarda solo si la respuesta saliÃ³ bien: el historial nunca queda a medias.
     guardar_mensaje(datos.usuario_id, "user", datos.mensaje)
     guardar_mensaje(datos.usuario_id, "assistant", respuesta)
 
@@ -93,7 +93,7 @@ async def chat_stream(datos: Mensaje):
             "Connection": "keep-alive",
             "X-Accel-Buffering": "no",  # evita que proxies (nginx) acumulen el stream
         },
-        # Se ejecuta después de enviar toda la respuesta
+        # Se ejecuta despuÃ©s de enviar toda la respuesta
         background=BackgroundTask(comprimir_si_hace_falta, datos.usuario_id),
     )
 
@@ -101,4 +101,4 @@ async def chat_stream(datos: Mensaje):
 @router.delete("/{usuario_id}")
 async def borrar_conversacion(usuario_id: str):
     limpiar_conversacion(usuario_id)
-    return {"mensaje": "Conversación eliminada"}
+    return {"mensaje": "ConversaciÃ³n eliminada"}

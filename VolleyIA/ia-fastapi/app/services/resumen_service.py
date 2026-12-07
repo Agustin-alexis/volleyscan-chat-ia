@@ -1,11 +1,11 @@
-"""
-Resumen automático de conversaciones largas.
+﻿"""
+Resumen automÃ¡tico de conversaciones largas.
 
 Cuando el historial supera el umbral, los mensajes antiguos se condensan
-en un resumen corto. Así el modelo "recuerda" toda la conversación sin
+en un resumen corto. AsÃ­ el modelo "recuerda" toda la conversaciÃ³n sin
 llenar la ventana de contexto (que es lo que vuelve lento a un modelo local).
 
-Se ejecuta en segundo plano DESPUÉS de responder, por lo que no añade
+Se ejecuta en segundo plano DESPUÃ‰S de responder, por lo que no aÃ±ade
 latencia al entrenador.
 """
 
@@ -16,18 +16,18 @@ from app.memory.memory import (
     aplicar_resumen,
     tomar_snapshot_para_resumir,
 )
-from app.services.ollama_service import OllamaError, generar
+from app.services.gemini_services import GeminiError as OllamaError, generar
 
 logger = logging.getLogger("volleyscan.resumen")
 
 _INSTRUCCION = """Eres un asistente que resume conversaciones entre un entrenador de voleibol y su asistente de IA.
 
-Escribe un resumen breve (máximo 150 palabras) en español, en viñetas cortas.
-Conserva SOLO datos útiles para conversaciones futuras:
-- Nombres de jugadores, equipos y categorías mencionados.
+Escribe un resumen breve (mÃ¡ximo 150 palabras) en espaÃ±ol, en viÃ±etas cortas.
+Conserva SOLO datos Ãºtiles para conversaciones futuras:
+- Nombres de jugadores, equipos y categorÃ­as mencionados.
 - Objetivos, lesiones, limitaciones y decisiones del entrenador.
 - Planes, rutinas o recomendaciones ya entregadas.
-No inventes nada. No incluyas saludos ni frases de cortesía."""
+No inventes nada. No incluyas saludos ni frases de cortesÃ­a."""
 
 
 async def comprimir_si_hace_falta(usuario_id: str) -> None:
@@ -45,7 +45,7 @@ async def comprimir_si_hace_falta(usuario_id: str) -> None:
     contenido = ""
     if resumen_previo:
         contenido += f"RESUMEN PREVIO:\n{resumen_previo}\n\n"
-    contenido += f"CONVERSACIÓN NUEVA A INTEGRAR:\n{transcripcion}"
+    contenido += f"CONVERSACIÃ“N NUEVA A INTEGRAR:\n{transcripcion}"
 
     try:
         resumen = await generar(
@@ -58,11 +58,11 @@ async def comprimir_si_hace_falta(usuario_id: str) -> None:
             reintentos=0,
         )
     except OllamaError as error:
-        # Si falla, no se borra nada: se reintentará en el próximo mensaje.
-        logger.warning("No se pudo resumir la conversación de %s: %s", usuario_id, error)
+        # Si falla, no se borra nada: se reintentarÃ¡ en el prÃ³ximo mensaje.
+        logger.warning("No se pudo resumir la conversaciÃ³n de %s: %s", usuario_id, error)
         return
 
     resumen = resumen.strip()
     if resumen:
         aplicar_resumen(usuario_id, cantidad, resumen)
-        logger.info("Conversación de %s comprimida (%s mensajes)", usuario_id, cantidad)
+        logger.info("ConversaciÃ³n de %s comprimida (%s mensajes)", usuario_id, cantidad)
