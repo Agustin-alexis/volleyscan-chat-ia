@@ -101,4 +101,4 @@ async def chat_stream(datos: Mensaje):
 @router.delete("/{usuario_id}")
 async def borrar_conversacion(usuario_id: str):
     limpiar_conversacion(usuario_id)
-    return {"mensaje": "ConversaciÃ³n eliminada"}
+    return {"mensaje": "Conversacion eliminada"}
