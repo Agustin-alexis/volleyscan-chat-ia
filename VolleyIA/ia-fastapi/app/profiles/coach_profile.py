@@ -40,7 +40,7 @@ async def obtener_perfil(token: str) -> dict:
 
     async with httpx.AsyncClient() as client:
         usuario, equipos, deportistas = await asyncio.gather(
-            _get(client, "/usuario/perfil/", token),
+            _get(client, "/auth/me", token),
             _get(client, "/ia/equipos", token),
             _get(client, "/ia/vinculos/deportistas", token),
         )
